@@ -1,0 +1,28 @@
+name: ci
+
+# Why the dispatch step: this repository registers no GitHub runners, so a
+# `push`/`pull_request` job dies in ~2s with zero steps. Local `uv run pytest`
+# and `ruff` are the evidence; the pipeline is kept for the day runners exist.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Install
+        run: uv sync --locked
+      - name: Lint
+        run: uv run ruff check .
+      - name: Format
+        run: uv run ruff format --check .
+      - name: Test
+        run: uv run pytest
